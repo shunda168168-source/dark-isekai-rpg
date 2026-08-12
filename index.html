@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>暗黑異世界 · 文字RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0908;
+    --bg-panel:#14100f;
+    --bg-panel-2:#1b1513;
+    --bg-inset:#0d0b0a;
+    --border:#3a2420;
+    --border-soft:#241815;
+    --red:#a11d1d;
+    --red-bright:#d1342f;
+    --red-glow:rgba(209,52,47,0.35);
+    --green:#4f9d6e;
+    --green-bright:#7ee6a0;
+    --green-glow:rgba(126,230,160,0.28);
+    --text:#d9cfc4;
+    --text-dim:#8f8178;
+    --gold:#b8935a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(161,29,29,0.10), transparent 60%),
+      radial-gradient(ellipse at 90% 110%, rgba(79,157,110,0.07), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Noto Serif TC', serif;
+    min-height:100vh;
+    padding:28px 14px 60px;
+    line-height:1.6;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+
+  h1,h2,h3{font-family:'Noto Serif TC',serif;margin:0;}
+  .title-block{text-align:center;margin-bottom:22px;}
+  .title-block h1{
+    font-size:30px;
+    letter-spacing:6px;
+    font-weight:900;
+    color:var(--text);
+    text-shadow:0 0 18px var(--red-glow), 0 0 2px #000;
+  }
+  .title-block .cin{font-family:'Cinzel',serif;font-size:11px;letter-spacing:5px;color:var(--text-dim);display:block;margin-top:4px;}
+
+  .rune-divider{height:1px;background:repeating-linear-gradient(90deg,var(--border) 0 6px, transparent 6px 12px);margin:20px 0;position:relative;}
+  .rune-divider::before{
+    content:'◆';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    background:var(--bg-panel);padding:0 10px;color:var(--red-bright);font-size:11px;
+  }
+
+  .panel{
+    background:linear-gradient(180deg,var(--bg-panel),var(--bg-panel-2));
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:18px 20px;
+    margin-bottom:18px;
+    box-shadow:0 0 0 1px #000 inset, 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .panel h2{
+    font-size:13px;letter-spacing:3px;color:var(--gold);text-transform:none;
+    margin-bottom:14px;border-bottom:1px solid var(--border-soft);padding-bottom:8px;
+  }
+
+  /* ===== Character Creation ===== */
+  #createScreen .intro{color:var(--text-dim);font-size:14px;margin-bottom:16px;text-align:center;}
+  .name-row{display:flex;gap:10px;margin-bottom:18px;}
+  .name-row input{
+    flex:1;background:var(--bg-inset);border:1px solid var(--border);color:var(--text);
+    padding:10px 12px;border-radius:4px;font-family:inherit;font-size:15px;outline:none;
+  }
+  .name-row input:focus{border-color:var(--red-bright);box-shadow:0 0 0 2px var(--red-glow);}
+  .class-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+  @media (max-width:520px){.class-grid{grid-template-columns:1fr;}}
+  .class-card{
+    background:var(--bg-inset);border:1px solid var(--border);border-radius:5px;
+    padding:14px;cursor:pointer;transition:border-color .15s, box-shadow .15s, transform .1s;
+  }
+  .class-card:hover{border-color:var(--gold);transform:translateY(-1px);}
+  .class-card.selected{border-color:var(--red-bright);box-shadow:0 0 0 1px var(--red-bright), 0 0 16px var(--red-glow);}
+  .class-card .cname{font-weight:700;font-size:16px;color:var(--text);margin-bottom:4px;}
+  .class-card .cdesc{font-size:12.5px;color:var(--text-dim);margin-bottom:8px;min-height:34px;}
+  .class-card .cstats{font-size:11.5px;color:var(--green-bright);letter-spacing:0.5px;}
+  .class-card.special .cname{color:var(--red-bright);}
+
+  /* ===== Save Slots ===== */
+  .slot-grid{display:flex;flex-direction:column;gap:12px;margin-bottom:18px;}
+  .slot-card{
+    background:var(--bg-inset);border:1px solid var(--border);border-radius:5px;
+    padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  }
+  .slot-card .slot-idx{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--text-dim);margin-bottom:4px;}
+  .slot-card .slot-name{font-size:17px;font-weight:700;color:#fff;}
+  .slot-card .slot-meta{font-size:12.5px;color:var(--green-bright);margin-top:3px;}
+  .slot-card.empty .slot-name{color:var(--text-dim);font-weight:400;}
+  .slot-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+  /* ===== Maps ===== */
+  .map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .map-card{
+    background:var(--bg-inset);border:1px solid var(--border);border-radius:5px;
+    padding:11px 12px;cursor:pointer;transition:border-color .15s, box-shadow .15s;
+  }
+  .map-card:hover{border-color:var(--gold);}
+  .map-card.active{border-color:var(--red-bright);box-shadow:0 0 0 1px var(--red-bright), 0 0 14px var(--red-glow);}
+  .map-card .mname{font-size:14px;font-weight:700;color:var(--text);}
+  .map-card .mrange{font-size:11px;color:var(--gold);margin-top:3px;}
+  .map-card.active .mname{color:#fff;}
+
+  /* ===== Equipment ===== */
+  .equip-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:6px;}
+  .equip-row{
+    background:var(--bg-inset);border:1px solid var(--border-soft);border-radius:4px;
+    padding:11px 13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  }
+  .equip-row .ename{font-size:14px;color:var(--text);font-weight:600;}
+  .equip-row .emeta{font-size:11.5px;color:var(--green-bright);margin-top:2px;}
+  .equip-row .ecost{font-size:11px;color:var(--text-dim);margin-top:2px;}
+
+  .btn{
+    display:inline-block;background:linear-gradient(180deg,#241715,#1a1110);
+    border:1px solid var(--border);color:var(--text);
+    padding:11px 18px;border-radius:4px;cursor:pointer;font-family:inherit;
+    font-size:14px;letter-spacing:1px;transition:all .15s;text-align:center;
+  }
+  .btn:hover:not(:disabled){border-color:var(--red-bright);box-shadow:0 0 14px var(--red-glow);color:#fff;}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn.primary{border-color:var(--red);background:linear-gradient(180deg,#3a1414,#220c0c);}
+  .btn.green{border-color:var(--green);}
+  .btn.green:hover:not(:disabled){border-color:var(--green-bright);box-shadow:0 0 14px var(--green-glow);}
+  .btn.full{width:100%;}
+  .btn.small{padding:7px 12px;font-size:12.5px;}
+
+  /* ===== Game screen ===== */
+  #gameScreen.hidden, #createScreen.hidden{display:none;}
+
+  .char-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;flex-wrap:wrap;gap:6px;}
+  .char-head .cname{font-size:19px;font-weight:700;color:#fff;}
+  .char-head .cclass{font-size:13px;color:var(--red-bright);letter-spacing:1px;margin-left:8px;}
+  .char-head .clevel{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);letter-spacing:1px;}
+
+  .bar-row{margin:10px 0 6px;}
+  .bar-label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-dim);margin-bottom:4px;letter-spacing:0.5px;}
+  .bar-track{height:12px;background:var(--bg-inset);border:1px solid var(--border-soft);border-radius:3px;overflow:hidden;}
+  .bar-fill{height:100%;transition:width .4s ease;}
+  .bar-fill.hp{background:linear-gradient(90deg,#5a1414,var(--red-bright));box-shadow:0 0 8px var(--red-glow) inset;}
+  .bar-fill.exp{background:linear-gradient(90deg,#1e4a30,var(--green-bright));box-shadow:0 0 8px var(--green-glow) inset;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+  .stat-box{background:var(--bg-inset);border:1px solid var(--border-soft);border-radius:4px;padding:9px 6px;text-align:center;}
+  .stat-box .sv{font-family:'Cinzel',serif;font-size:16px;color:var(--text);}
+  .stat-box .sl{font-size:10.5px;color:var(--text-dim);letter-spacing:1.5px;margin-top:2px;}
+
+  .weapon-line{margin-top:12px;font-size:12.5px;color:var(--text-dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .weapon-line .wname{color:var(--green-bright);font-weight:600;}
+
+  .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  #evolveBtnWrap{margin-top:10px;}
+
+  #logBox{
+    background:var(--bg-inset);border:1px solid var(--border-soft);border-radius:4px;
+    height:260px;overflow-y:auto;padding:12px 14px;font-family:ui-monospace,'SFMono-Regular',Consolas,'Courier New',monospace;
+    font-size:12.8px;line-height:1.75;
+  }
+  #logBox::-webkit-scrollbar{width:7px;}
+  #logBox::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+  .lg{margin-bottom:2px;word-break:break-word;}
+  .lg.sys{color:var(--gold);}
+  .lg.player{color:var(--text);}
+  .lg.enemy{color:var(--red-bright);}
+  .lg.skill{color:var(--green-bright);font-weight:600;}
+  .lg.reward{color:var(--green);}
+  .lg.levelup{color:#ffd76b;font-weight:700;}
+  .lg-divider{border-top:1px dashed var(--border);margin:8px 0;opacity:0.6;}
+
+  .mat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:14px;}
+  .mat-box{background:var(--bg-inset);border:1px solid var(--border-soft);border-radius:4px;padding:12px;text-align:center;}
+  .mat-box .mv{font-family:'Cinzel',serif;font-size:20px;color:var(--green-bright);}
+  .mat-box .ml{font-size:11.5px;color:var(--text-dim);margin-top:3px;}
+
+  .forge-info{font-size:12.5px;color:var(--text-dim);margin-bottom:12px;}
+  .forge-info b{color:var(--text);}
+
+  .footer-note{text-align:center;margin-top:24px;}
+  .footer-note a{color:var(--text-dim);font-size:11.5px;text-decoration:underline;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="title-block">
+    <h1>暗 黑 異 世 界</h1>
+    <span class="cin">CHRONICLE OF THE ABYSS</span>
+  </div>
+
+  <!-- ===================== 存檔選擇畫面 ===================== -->
+  <div id="slotScreen" class="panel">
+    <h2>選擇存檔</h2>
+    <p class="intro">最多可同時保存 3 位覺醒者的命運。</p>
+    <div class="slot-grid" id="slotGrid"></div>
+  </div>
+
+  <!-- ===================== 角色創建畫面 ===================== -->
+  <div id="createScreen" class="panel hidden">
+    <h2>刻下你的名字，選擇你的宿命</h2>
+    <p class="intro">深淵已然甦醒，唯有覺醒者能在異世界中生存下去。</p>
+    <div class="name-row">
+      <input id="nameInput" type="text" maxlength="10" placeholder="輸入角色名稱...">
+    </div>
+    <div class="class-grid" id="classGrid"></div>
+    <button class="btn primary full" id="confirmCreateBtn">踏入異世界</button>
+    <button class="btn full small" id="backToSlotsBtn" style="margin-top:8px;">← 返回存檔選擇</button>
+  </div>
+
+  <!-- ===================== 遊戲主畫面 ===================== -->
+  <div id="gameScreen" class="hidden">
+
+    <div class="panel">
+      <div class="char-head">
+        <div><span class="cname" id="pName"></span><span class="cclass" id="pClass"></span></div>
+        <div class="clevel" id="pLevel"></div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-label"><span>生命 HP</span><span id="hpText"></span></div>
+        <div class="bar-track"><div class="bar-fill hp" id="hpFill"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>經驗 EXP</span><span id="expText"></span></div>
+        <div class="bar-track"><div class="bar-fill exp" id="expFill"></div></div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div class="sv" id="atkVal"></div><div class="sl">攻擊 ATK</div></div>
+        <div class="stat-box"><div class="sv" id="defVal"></div><div class="sl">防禦 DEF</div></div>
+        <div class="stat-box"><div class="sv" id="stageVal"></div><div class="sl">轉職階段</div></div>
+      </div>
+
+      <div class="weapon-line" id="weaponLine"></div>
+
+      <div id="evolveBtnWrap"></div>
+    </div>
+
+    <div class="panel">
+      <h2>地 圖</h2>
+      <div class="map-grid" id="mapGrid"></div>
+    </div>
+
+    <div class="panel">
+      <h2>行 動</h2>
+      <div class="action-grid">
+        <button class="btn primary" id="findMonsterBtn">⚔ 尋找怪物</button>
+        <button class="btn green" id="relicBtn">🏺 遺迹探索</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>戰 鬥 記 錄</h2>
+      <div id="logBox"></div>
+    </div>
+
+    <div class="panel">
+      <h2>材 料 . 鐵 匠 鋪</h2>
+      <div class="mat-grid">
+        <div class="mat-box"><div class="mv" id="metVal">0</div><div class="ml">★ 星辰隕鐵</div></div>
+        <div class="mat-box"><div class="mv" id="pageVal">0</div><div class="ml">📜 上古武器殘頁</div></div>
+        <div class="mat-box"><div class="mv" id="essVal">0</div><div class="ml">💎 怪物精魄</div></div>
+      </div>
+      <div class="forge-info" id="forgeInfo"></div>
+      <button class="btn full" id="forgeBtn">鍛造神兵</button>
+      <button class="btn full small" id="equipToggleBtn" style="margin-top:8px;display:none;"></button>
+      <button class="btn full small" id="refineBtn" style="margin-top:8px;display:none;"></button>
+    </div>
+
+    <div class="panel">
+      <h2>裝 備 強 化</h2>
+      <p class="intro" style="margin-bottom:12px;">使用「怪物精魄」強化裝備，提升生命、攻擊與防禦。</p>
+      <div class="equip-grid" id="equipGrid"></div>
+    </div>
+
+    <div class="footer-note">
+      <a id="switchSlotLink">切換角色</a>
+      &nbsp;·&nbsp;
+      <a id="resetLink">重置此角色，重新開始</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   資料定義
+============================================================ */
+const CLASSES = {
+  swordsman: {
+    baseName:'劍士',
+    stages:['劍士','劍聖','天煞劍神','滅世劍皇'],
+    weaponName:'裂魂・修羅',
+    baseStats:{hp:52, atk:8, def:5},
+    growth:[
+      {hp:8,  atk:2,   def:1.5},
+      {hp:15, atk:4,   def:3},
+      {hp:26, atk:7,   def:5},
+      {hp:42, atk:12,  def:8},
+    ],
+    desc:'專屬技能「裂地狂斬」：戰鬥中有機率無視防禦，造成 200% 暴擊傷害。',
+    skillName:'裂地狂斬',
+    special:true,
+  },
+  hunter: {
+    baseName:'獵心者',
+    stages:['獵心者','影殺者','噬魂獵手','冥界狩魔王'],
+    weaponName:'噬魂・夜鴉',
+    baseStats:{hp:42, atk:11, def:3},
+    growth:[
+      {hp:6,  atk:3,   def:1},
+      {hp:11, atk:5.5, def:2},
+      {hp:19, atk:9,   def:3.5},
+      {hp:32, atk:15,  def:6},
+    ],
+    desc:'專屬技能「幻影連擊」：戰鬥中有機率化為殘影，一回合內連續攻擊兩次。',
+    skillName:'幻影連擊',
+    special:true,
+  },
+  mage: {
+    baseName:'魔導士',
+    stages:['魔導士','元素賢者','混沌大法師','虛空禁咒師'],
+    weaponName:'虛空・終焉之杖',
+    baseStats:{hp:36, atk:13, def:2},
+    growth:[
+      {hp:5,  atk:3.5, def:0.8},
+      {hp:9,  atk:6.5, def:1.6},
+      {hp:16, atk:11,  def:2.8},
+      {hp:27, atk:18,  def:4.5},
+    ],
+    desc:'專屬技能「混沌星爆」：戰鬥中有機率召喚深淵星隕，造成毀滅性魔法傷害。',
+    skillName:'混沌星爆',
+    special:true,
+  },
+  deathknight: {
+    baseName:'死亡騎士',
+    stages:['死亡騎士','鮮血領主','猩紅暴君','不朽骸骨王'],
+    weaponName:'霜之哀傷',
+    baseStats:{hp:58, atk:9, def:6},
+    growth:[
+      {hp:9,  atk:2.5, def:2},
+      {hp:17, atk:5,   def:4},
+      {hp:29, atk:8.5, def:6.5},
+      {hp:47, atk:13.5,def:10},
+    ],
+    desc:'專屬技能「亡者復蘇」：戰鬥中有機率喚醒死者，重創敵人並吸取生命。',
+    skillName:'亡者復蘇',
+    special:true,
+  },
+};
+const STAGE_THRESHOLDS = [1,15,45,75]; // 各階段解鎖等級
+const WEAPON_COST = {meteor:8, page:5};
+const RELIC_COOLDOWN_MS = 30*60*1000;
+const SAVE_KEY = 'darkIsekaiSaves_v2';
+const OLD_SAVE_KEY = 'darkIsekaiSave_v1'; // 舊版單一存檔，開啟時自動搬遷至存檔一
+const MAX_SLOTS = 3;
+const MAX_UPGRADE_LEVEL = 30; // 裝備 / 神兵精煉 等級上限
+
+// ===== 七張地圖 =====
+const MAPS = [
+  {
+    name:'荒蕪墓園', range:'Lv.1-15',
+    hpMult:1.00, atkMult:1.00, expMult:1.00, essenceRate:0.35, eliteChance:0.10,
+    pool:['屍鼠','腐化野狼','骷髏兵','暗影蝙蝠','爛肉殭屍'],
+  },
+  {
+    name:'腐朽森林', range:'Lv.10-30',
+    hpMult:1.25, atkMult:1.20, expMult:1.20, essenceRate:0.38, eliteChance:0.11,
+    pool:['荊棘古樹怪','毒沼淤泥怪','食人藤蔓','鴉群魔女','腐蝕孢子巨蟲'],
+  },
+  {
+    name:'血色沼澤', range:'Lv.25-45',
+    hpMult:1.50, atkMult:1.45, expMult:1.40, essenceRate:0.40, eliteChance:0.12,
+    pool:['血肉傀儡','沼澤巫祝','溺水亡魂','猩紅水蛭王','墮落聖騎士'],
+  },
+  {
+    name:'熔岩地窟', range:'Lv.40-60',
+    hpMult:1.80, atkMult:1.70, expMult:1.60, essenceRate:0.42, eliteChance:0.13,
+    pool:['熔岩魔像','炎爪魔犬','岩漿元素','鍛爐惡魔','焦黑骷髏戰士'],
+  },
+  {
+    name:'虛空裂隙', range:'Lv.55-75',
+    hpMult:2.15, atkMult:2.00, expMult:1.85, essenceRate:0.45, eliteChance:0.14,
+    pool:['虛空侵蝕者','裂界觸手','星屑吞噬者','扭曲行者','深淵領主'],
+  },
+  {
+    name:'亡者國度', range:'Lv.70-90',
+    hpMult:2.50, atkMult:2.30, expMult:2.10, essenceRate:0.48, eliteChance:0.15,
+    pool:['萬骨將軍','煉獄魔犬王','骸骨君主','亡靈近衛軍','死亡祭司長'],
+  },
+  {
+    name:'終焉深淵', range:'Lv.85-99',
+    hpMult:3.00, atkMult:2.70, expMult:2.40, essenceRate:0.52, eliteChance:0.18,
+    pool:['終焉守望者','虛無吞噬者','萬古凶靈・淵','墮落神・殘光','深淵之心'],
+  },
+];
+
+// ===== 四個裝備部位 =====
+const EQUIP_DEFS = {
+  helmet: {label:'頭盔',   icon:'⛑', stat:'def', perLevel:1.2, baseCost:3, costStep:2},
+  armor:  {label:'盔甲',   icon:'🛡', stat:'hp',  perLevel:6,   baseCost:4, costStep:3},
+  boots:  {label:'靴子',   icon:'👢', stat:'def', perLevel:1.0, baseCost:3, costStep:2},
+  arm:    {label:'手臂甲', icon:'🥊', stat:'atk', perLevel:1.5, baseCost:4, costStep:2},
+};
+const EQUIP_ORDER = ['helmet','armor','boots','arm'];
+
+/* ============================================================
+   狀態
+============================================================ */
+let saves = [null, null, null];   // 三個存檔欄位
+let currentSlot = null;           // 目前使用中的存檔編號 0~2
+let pendingSlot = null;           // 準備建立新角色的存檔編號
+let state = null;                 // 目前使用中的角色資料（指向 saves[currentSlot]）
+let selectedClass = null;
+
+function sleep(ms){ return new Promise(res=>setTimeout(res,ms)); }
+function expNeeded(level){ return Math.floor(40*Math.pow(level,1.55))+20; }
+
+function loadSaves(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      saves = [parsed[0]||null, parsed[1]||null, parsed[2]||null].map(normalizeState);
+      return;
+    }
+    // 搬遷舊版單一存檔
+    const oldRaw = localStorage.getItem(OLD_SAVE_KEY);
+    if(oldRaw){
+      const oldState = JSON.parse(oldRaw);
+      saves = [normalizeState(oldState), null, null];
+      saveSaves();
+      localStorage.removeItem(OLD_SAVE_KEY);
+    }
+  }catch(e){}
+}
+
+// 為舊版存檔補上新機制所需的欄位，確保向下相容
+function normalizeState(s){
+  if(!s) return s;
+  if(s.materials.essence===undefined) s.materials.essence = 0;
+  if(s.weaponRefineLevel===undefined) s.weaponRefineLevel = 0;
+  if(s.equipment===undefined) s.equipment = {helmet:0, armor:0, boots:0, arm:0};
+  if(s.currentMap===undefined) s.currentMap = 0;
+  return s;
+}
+
+function saveSaves(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(saves)); }catch(e){}
+}
+
+// 儲存目前角色的資料回存檔陣列
+function save(){
+  if(currentSlot===null || !state) return;
+  saves[currentSlot] = state;
+  saveSaves();
+}
+
+/* ============================================================
+   角色創建畫面
+============================================================ */
+const classGrid = document.getElementById('classGrid');
+Object.keys(CLASSES).forEach(key=>{
+  const c = CLASSES[key];
+  const card = document.createElement('div');
+  card.className = 'class-card' + (c.special ? ' special' : '');
+  card.dataset.key = key;
+  card.innerHTML = `
+    <div class="cname">${c.stages[0]}</div>
+    <div class="cdesc">${c.desc}</div>
+    <div class="cstats">HP ${c.baseStats.hp} ・ ATK ${c.baseStats.atk} ・ DEF ${c.baseStats.def}</div>
+  `;
+  card.addEventListener('click', ()=>{
+    document.querySelectorAll('.class-card').forEach(el=>el.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedClass = key;
+  });
+  classGrid.appendChild(card);
+});
+
+document.getElementById('confirmCreateBtn').addEventListener('click', ()=>{
+  const nameVal = document.getElementById('nameInput').value.trim();
+  if(!selectedClass){ alert('請選擇一個職業。'); return; }
+  if(pendingSlot===null){ alert('請先選擇一個存檔欄位。'); return; }
+  const name = nameVal || '無名的覺醒者';
+  createCharacter(name, selectedClass);
+});
+document.getElementById('backToSlotsBtn').addEventListener('click', ()=>{
+  showSlotScreen();
+});
+
+function createCharacter(name, classKey){
+  const cdef = CLASSES[classKey];
+  state = {
+    name, classKey, stage:0, level:1, exp:0,
+    maxHp: cdef.baseStats.hp, hp: cdef.baseStats.hp,
+    atk: cdef.baseStats.atk, def: cdef.baseStats.def,
+    materials:{meteor:0, page:0, essence:0},
+    weaponForged:false, weaponEquipped:false, weaponRefineLevel:0,
+    equipment:{helmet:0, armor:0, boots:0, arm:0},
+    currentMap:0,
+    lastRelicTime:0, inBattle:false,
+  };
+  currentSlot = pendingSlot;
+  saves[currentSlot] = state;
+  saveSaves();
+  showGameScreen();
+}
+
+/* ============================================================
+   存檔選擇畫面
+============================================================ */
+function showSlotScreen(){
+  state = null;
+  currentSlot = null;
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('createScreen').classList.add('hidden');
+  document.getElementById('slotScreen').classList.remove('hidden');
+  renderSlotScreen();
+}
+
+function renderSlotScreen(){
+  const grid = document.getElementById('slotGrid');
+  grid.innerHTML = '';
+  for(let i=0;i<MAX_SLOTS;i++){
+    const s = saves[i];
+    const card = document.createElement('div');
+    card.className = 'slot-card' + (s ? '' : ' empty');
+    if(s){
+      const cdef = CLASSES[s.classKey];
+      card.innerHTML = `
+        <div>
+          <div class="slot-idx">存檔 ${i+1}</div>
+          <div class="slot-name">${s.name}</div>
+          <div class="slot-meta">${cdef.stages[s.stage]} ・ Lv.${s.level}</div>
+        </div>
+        <div class="slot-actions">
+          <button class="btn primary small" data-act="enter">進入遊戲</button>
+          <button class="btn small" data-act="reset">重新開始</button>
+        </div>
+      `;
+      card.querySelector('[data-act="enter"]').addEventListener('click', ()=>enterSlot(i));
+      card.querySelector('[data-act="reset"]').addEventListener('click', ()=>resetSlot(i));
+    } else {
+      card.innerHTML = `
+        <div>
+          <div class="slot-idx">存檔 ${i+1}</div>
+          <div class="slot-name">－ 空位 －</div>
+          <div class="slot-meta" style="color:var(--text-dim);">尚未有覺醒者在此紮根</div>
+        </div>
+        <div class="slot-actions">
+          <button class="btn primary small" data-act="new">建立新角色</button>
+        </div>
+      `;
+      card.querySelector('[data-act="new"]').addEventListener('click', ()=>startNewInSlot(i));
+    }
+    grid.appendChild(card);
+  }
+}
+
+function enterSlot(i){
+  if(!saves[i]) return;
+  currentSlot = i;
+  state = normalizeState(saves[i]);
+  showGameScreen();
+}
+
+function startNewInSlot(i){
+  pendingSlot = i;
+  selectedClass = null;
+  document.getElementById('nameInput').value = '';
+  document.querySelectorAll('.class-card').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('slotScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('createScreen').classList.remove('hidden');
+}
+
+function resetSlot(i){
+  const s = saves[i];
+  const label = s ? `「${s.name}」` : '此欄位';
+  if(confirm(`確定要刪除${label}的存檔並重新開始嗎？此動作無法復原。`)){
+    saves[i] = null;
+    saveSaves();
+    startNewInSlot(i);
+  }
+}
+
+/* ============================================================
+   畫面切換 / 渲染
+============================================================ */
+function showGameScreen(){
+  document.getElementById('slotScreen').classList.add('hidden');
+  document.getElementById('createScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  renderAll();
+  logDivider();
+  log(`${state.name} 睜開雙眼，異世界的荒蕪大地展現在眼前……`, 'sys');
+}
+
+function weaponBonus(){
+  return state.weaponEquipped ? (20 + Math.floor(state.level*0.8) + state.weaponRefineLevel*8) : 0;
+}
+
+// 裝備強化提供的屬性加成（頭盔/靴子→防禦，盔甲→生命，手臂甲→攻擊）
+function equipStatBonus(stat){
+  let bonus = 0;
+  EQUIP_ORDER.forEach(key=>{
+    const def = EQUIP_DEFS[key];
+    if(def.stat===stat){ bonus += state.equipment[key]*def.perLevel; }
+  });
+  return bonus;
+}
+function baseAtk(){ return state.atk + equipStatBonus('atk'); }
+function effAtk(){ return baseAtk() + weaponBonus(); }
+function effDef(){ return state.def + equipStatBonus('def'); }
+function effMaxHp(){ return Math.round(state.maxHp + equipStatBonus('hp')); }
+
+function renderAll(){
+  const cdef = CLASSES[state.classKey];
+  document.getElementById('pName').textContent = state.name;
+  document.getElementById('pClass').textContent = cdef.stages[state.stage];
+  document.getElementById('pLevel').textContent = `Lv. ${state.level} / 99`;
+
+  const maxHp = effMaxHp();
+  document.getElementById('hpText').textContent = `${state.hp} / ${maxHp}`;
+  document.getElementById('hpFill').style.width = Math.max(0, state.hp/maxHp*100) + '%';
+
+  if(state.level>=99){
+    document.getElementById('expText').textContent = 'MAX';
+    document.getElementById('expFill').style.width = '100%';
+  } else {
+    const need = expNeeded(state.level);
+    document.getElementById('expText').textContent = `${state.exp} / ${need}`;
+    document.getElementById('expFill').style.width = Math.min(100, state.exp/need*100) + '%';
+  }
+
+  document.getElementById('atkVal').textContent = Math.round(effAtk());
+  document.getElementById('defVal').textContent = Math.round(effDef());
+  document.getElementById('stageVal').textContent = `${state.stage+1} / 4`;
+
+  const weaponLine = document.getElementById('weaponLine');
+  if(state.weaponForged){
+    weaponLine.innerHTML = `神兵：<span class="wname">『${cdef.weaponName}』</span> 精煉 Lv.${state.weaponRefineLevel} ${state.weaponEquipped ? '（已裝備，追加傷害 +'+weaponBonus()+'）' : '（未裝備）'}`;
+  } else {
+    weaponLine.textContent = '尚未鍛造專屬神兵。';
+  }
+
+  // 轉職按鈕
+  const evolveWrap = document.getElementById('evolveBtnWrap');
+  evolveWrap.innerHTML = '';
+  if(state.stage < 3 && state.level >= STAGE_THRESHOLDS[state.stage+1]){
+    const btn = document.createElement('button');
+    btn.className = 'btn primary full';
+    btn.textContent = `✦ 轉職為「${cdef.stages[state.stage+1]}」`;
+    btn.addEventListener('click', evolve);
+    evolveWrap.appendChild(btn);
+  }
+
+  // 地圖
+  renderMaps();
+
+  // 材料
+  document.getElementById('metVal').textContent = state.materials.meteor;
+  document.getElementById('pageVal').textContent = state.materials.page;
+  document.getElementById('essVal').textContent = state.materials.essence;
+
+  // 鍛造 / 精煉
+  const forgeInfo = document.getElementById('forgeInfo');
+  const forgeBtn = document.getElementById('forgeBtn');
+  const equipBtn = document.getElementById('equipToggleBtn');
+  const refineBtn = document.getElementById('refineBtn');
+  if(state.weaponForged){
+    forgeInfo.innerHTML = `你已鍛造出 <b>『${cdef.weaponName}』</b>，這是屬於「${cdef.baseName}」一脈的神級武器。`;
+    forgeBtn.style.display = 'none';
+    equipBtn.style.display = 'block';
+    equipBtn.textContent = state.weaponEquipped ? '卸下武器' : '裝備武器';
+
+    if(state.weaponRefineLevel>=MAX_UPGRADE_LEVEL){
+      refineBtn.style.display = 'block';
+      refineBtn.disabled = true;
+      refineBtn.textContent = `精煉神兵（已達上限 Lv.${MAX_UPGRADE_LEVEL}）`;
+    } else {
+      const cost = 4 + state.weaponRefineLevel*3;
+      refineBtn.style.display = 'block';
+      refineBtn.disabled = state.materials.essence < cost;
+      refineBtn.textContent = `精煉神兵 Lv.${state.weaponRefineLevel}→${state.weaponRefineLevel+1}（消耗 💎 怪物精魄 x${cost}）`;
+    }
+  } else {
+    forgeInfo.innerHTML = `鍛造 <b>『${cdef.weaponName}』</b> 需要：★星辰隕鐵 x${WEAPON_COST.meteor} ・ 📜上古武器殘頁 x${WEAPON_COST.page}`;
+    forgeBtn.style.display = 'block';
+    forgeBtn.disabled = !(state.materials.meteor>=WEAPON_COST.meteor && state.materials.page>=WEAPON_COST.page);
+    equipBtn.style.display = 'none';
+    refineBtn.style.display = 'none';
+  }
+
+  // 裝備強化
+  renderEquipment();
+
+  updateRelicButton();
+  document.getElementById('findMonsterBtn').disabled = state.inBattle;
+}
+
+function renderMaps(){
+  const grid = document.getElementById('mapGrid');
+  grid.innerHTML = '';
+  MAPS.forEach((m,i)=>{
+    const card = document.createElement('div');
+    card.className = 'map-card' + (state.currentMap===i ? ' active' : '');
+    card.innerHTML = `<div class="mname">${m.name}</div><div class="mrange">${m.range}</div>`;
+    card.addEventListener('click', ()=>selectMap(i));
+    grid.appendChild(card);
+  });
+}
+
+function renderEquipment(){
+  const grid = document.getElementById('equipGrid');
+  grid.innerHTML = '';
+  EQUIP_ORDER.forEach(key=>{
+    const def = EQUIP_DEFS[key];
+    const lvl = state.equipment[key];
+    const statLabel = def.stat==='hp' ? 'HP' : def.stat==='atk' ? 'ATK' : 'DEF';
+    const bonus = +(lvl*def.perLevel).toFixed(1);
+    const row = document.createElement('div');
+    row.className = 'equip-row';
+    if(lvl>=MAX_UPGRADE_LEVEL){
+      row.innerHTML = `
+        <div>
+          <div class="ename">${def.icon} ${def.label}　Lv.${lvl}</div>
+          <div class="emeta">+${bonus} ${statLabel}</div>
+          <div class="ecost">已達強化上限</div>
+        </div>
+        <button class="btn small" disabled>已滿級</button>
+      `;
+    } else {
+      const cost = def.baseCost + lvl*def.costStep;
+      row.innerHTML = `
+        <div>
+          <div class="ename">${def.icon} ${def.label}　Lv.${lvl}</div>
+          <div class="emeta">+${bonus} ${statLabel}</div>
+          <div class="ecost">強化至 Lv.${lvl+1} 需 💎 怪物精魄 x${cost}</div>
+        </div>
+        <button class="btn small" ${state.materials.essence<cost ? 'disabled' : ''}>強化</button>
+      `;
+      row.querySelector('button').addEventListener('click', ()=>upgradeEquip(key));
+    }
+    grid.appendChild(row);
+  });
+}
+
+function renderStatsOnly(){
+  const maxHp = effMaxHp();
+  document.getElementById('hpText').textContent = `${Math.max(0,state.hp)} / ${maxHp}`;
+  document.getElementById('hpFill').style.width = Math.max(0, state.hp/maxHp*100) + '%';
+}
+
+/* ============================================================
+   戰鬥紀錄
+============================================================ */
+function log(msg, cls){
+  const box = document.getElementById('logBox');
+  const div = document.createElement('div');
+  div.className = 'lg ' + (cls||'');
+  div.textContent = msg;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function logDivider(){
+  const box = document.getElementById('logBox');
+  const div = document.createElement('div');
+  div.className = 'lg-divider';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ============================================================
+   升級 / 轉職
+============================================================ */
+function applyLevelGrowth(){
+  const g = CLASSES[state.classKey].growth[state.stage];
+  state.maxHp = Math.round(state.maxHp + g.hp);
+  state.atk   = +(state.atk + g.atk).toFixed(1);
+  state.def   = +(state.def + g.def).toFixed(1);
+  state.hp = effMaxHp(); // 升級全回復
+}
+
+function gainExp(amount){
+  if(state.level>=99) return;
+  state.exp += amount;
+  while(state.level<99 && state.exp >= expNeeded(state.level)){
+    state.exp -= expNeeded(state.level);
+    state.level++;
+    applyLevelGrowth();
+    if(state.level>=99){ state.exp=0; break; }
+  }
+}
+
+function evolve(){
+  if(state.inBattle) return;
+  if(state.stage>=3) return;
+  const next = state.stage+1;
+  if(state.level < STAGE_THRESHOLDS[next]) return;
+  state.stage = next;
+  // 轉職大幅強化屬性
+  state.maxHp = Math.round(state.maxHp*1.35);
+  state.atk = +(state.atk*1.3).toFixed(1);
+  state.def = +(state.def*1.3).toFixed(1);
+  state.hp = effMaxHp();
+  logDivider();
+  log(`✦✦✦ 一股龐大的力量貫穿全身，你成功轉職為「${CLASSES[state.classKey].stages[state.stage]}」！✦✦✦`, 'levelup');
+  save();
+  renderAll();
+}
+
+/* ============================================================
+   地圖選擇
+============================================================ */
+function selectMap(i){
+  if(state.inBattle) return;
+  if(state.currentMap===i) return;
+  state.currentMap = i;
+  logDivider();
+  log(`你啟程前往「${MAPS[i].name}」（${MAPS[i].range}）。`, 'sys');
+  save();
+  renderAll();
+}
+
+/* ============================================================
+   怪物生成
+============================================================ */
+function generateMonster(level, mapIdx){
+  const map = MAPS[mapIdx];
+  let name = map.pool[Math.floor(Math.random()*map.pool.length)];
+  const isElite = Math.random() < map.eliteChance;
+
+  let hp = Math.round((25 + level*9 + (Math.random()*20-10)) * map.hpMult);
+  let atk = Math.round((4 + level*1.8 + (Math.random()*4-2)) * map.atkMult);
+  let expReward = Math.round((15 + level*6 + Math.random()*10) * map.expMult);
+
+  if(isElite){
+    hp = Math.round(hp*1.6);
+    atk = Math.round(atk*1.3);
+    expReward = Math.round(expReward*2);
+    name = name + '・首領';
+  }
+  hp = Math.max(15, hp);
+  atk = Math.max(3, atk);
+  return {name, hp, atk, expReward, isElite};
+}
+
+/* ============================================================
+   戰鬥流程
+============================================================ */
+async function findMonster(){
+  if(state.inBattle) return;
+  state.inBattle = true;
+  renderAll();
+
+  const map = MAPS[state.currentMap];
+  const monster = generateMonster(state.level, state.currentMap);
+  let monsterHp = monster.hp;
+
+  logDivider();
+  log(`你在「${map.name}」踏入未知的迷霧之中……`, 'sys');
+  await sleep(400);
+  log(`⚔ 遭遇了 ${monster.isElite ? '【精英】' : ''}${monster.name}！（HP ${monster.hp} / ATK ${monster.atk}）`, 'sys');
+  await sleep(600);
+
+  // 各職業專屬技能觸發機率：隨轉職階段提升
+  const skillChance = 0.20 + state.stage*0.05;
+
+  while(state.hp>0 && monsterHp>0){
+    // 玩家回合
+    const triggered = Math.random() < skillChance;
+
+    if(triggered && state.classKey==='deathknight'){
+      const dmg = Math.round(baseAtk()*(2.2+state.stage*0.3)) + weaponBonus();
+      monsterHp -= dmg;
+      const heal = Math.round(dmg*0.5);
+      state.hp = Math.min(effMaxHp(), state.hp+heal);
+      log(`💀 技能發動「亡者復蘇」！亡靈自地底甦醒，對 ${monster.name} 造成 ${dmg} 點傷害，並為你吸取 ${heal} 點生命！`, 'skill');
+
+    } else if(triggered && state.classKey==='swordsman'){
+      const dmg = Math.round(effAtk()*2.0);
+      monsterHp -= dmg;
+      log(`⚡ 技能發動「裂地狂斬」！大地為之龜裂，對 ${monster.name} 造成無視防禦的 ${dmg} 點暴擊傷害！`, 'skill');
+
+    } else if(triggered && state.classKey==='hunter'){
+      const dmg1 = Math.max(1, Math.round(effAtk()*(0.8+Math.random()*0.3)));
+      const dmg2 = Math.max(1, Math.round(effAtk()*(0.8+Math.random()*0.3)));
+      monsterHp -= (dmg1+dmg2);
+      log(`🌙 技能發動「幻影連擊」！殘影一閃，對 ${monster.name} 連續造成 ${dmg1} 點與 ${dmg2} 點傷害！`, 'skill');
+
+    } else if(triggered && state.classKey==='mage'){
+      const dmg = Math.round(effAtk()*2.6);
+      monsterHp -= dmg;
+      log(`☄ 技能發動「混沌星爆」！深淵星隕自天而降，對 ${monster.name} 造成毀滅性的 ${dmg} 點魔法傷害！`, 'skill');
+
+    } else {
+      const variance = 0.85 + Math.random()*0.3;
+      const dmg = Math.max(1, Math.round(effAtk()*variance));
+      monsterHp -= dmg;
+      const wtext = state.weaponEquipped ? `（含『${CLASSES[state.classKey].weaponName}』追加 ${weaponBonus()} 點傷害）` : '';
+      log(`你揮動武器攻擊 ${monster.name}，造成 ${dmg} 點傷害${wtext}`, 'player');
+    }
+    renderStatsOnly();
+    await sleep(650);
+
+    if(monsterHp<=0){
+      log(`${monster.name} 發出淒厲的哀嚎，轟然倒下！`, 'sys');
+      break;
+    }
+
+    // 怪物回合
+    const mdmg = Math.max(1, Math.round(monster.atk - effDef()*0.4 + (Math.random()*4-2)));
+    state.hp = Math.max(0, state.hp - mdmg);
+    log(`${monster.name} 反擊，對你造成 ${mdmg} 點傷害！`, 'enemy');
+    renderStatsOnly();
+    await sleep(650);
+
+    if(state.hp<=0){
+      log(`你的視線逐漸模糊……但求生的意志讓你重新站起。`, 'sys');
+      state.hp = Math.max(1, Math.round(effMaxHp()*0.5));
+      renderStatsOnly();
+      break;
+    }
+  }
+
+  if(monsterHp<=0){
+    if(state.level<99){
+      const beforeLevel = state.level;
+      gainExp(monster.expReward);
+      log(`獲得經驗值 +${monster.expReward}`, 'reward');
+      if(state.level>beforeLevel){
+        log(`🎉 等級提升！目前等級 Lv.${state.level}`, 'levelup');
+      }
+    } else {
+      log(`等級已達上限（99），未獲得經驗值。`, 'sys');
+    }
+
+    // 稀有掉落：怪物精魄
+    let essenceRoll = map.essenceRate + (monster.isElite ? 0.2 : 0);
+    if(Math.random() < essenceRoll){
+      const gain = monster.isElite ? 2 : 1;
+      state.materials.essence += gain;
+      log(`你從 ${monster.name} 身上搜刮到 💎『怪物精魄』x${gain}！`, 'reward');
+    }
+  }
+
+  state.inBattle = false;
+  save();
+  renderAll();
+}
+
+/* ============================================================
+   遺迹探索（冷卻 30 分鐘）
+============================================================ */
+function canExplore(){
+  return Date.now() - state.lastRelicTime >= RELIC_COOLDOWN_MS;
+}
+
+function doExplore(){
+  if(state.inBattle || !canExplore()) return;
+  const roll = Math.random()<0.5 ? 'meteor' : 'page';
+  state.materials[roll] += 1;
+  state.lastRelicTime = Date.now();
+  logDivider();
+  if(roll==='meteor'){
+    log(`你在遺迹深處，發現了一塊散發著寒光的『星辰隕鐵』！`, 'reward');
+  } else {
+    log(`你在遺迹深處，發現了一頁記載著古老鍛造術的『上古武器殘頁』！`, 'reward');
+  }
+  save();
+  renderAll();
+}
+
+function updateRelicButton(){
+  const btn = document.getElementById('relicBtn');
+  if(canExplore()){
+    btn.disabled = state.inBattle;
+    btn.textContent = '🏺 遺迹探索';
+  } else {
+    btn.disabled = true;
+    const remain = RELIC_COOLDOWN_MS - (Date.now()-state.lastRelicTime);
+    const m = Math.floor(remain/60000);
+    const s = Math.floor((remain%60000)/1000);
+    btn.textContent = `🏺 冷卻中 ${m}:${s.toString().padStart(2,'0')}`;
+  }
+}
+setInterval(()=>{ if(state) updateRelicButton(); }, 1000);
+
+/* ============================================================
+   自動回血（無論是否戰鬥中，每 10 秒回復 2% 最大生命）
+============================================================ */
+function autoRegen(){
+  if(!state) return;
+  if(state.hp<=0) return;
+  const maxHp = effMaxHp();
+  if(state.hp>=maxHp) return;
+  const heal = Math.max(1, Math.round(maxHp*0.02));
+  state.hp = Math.min(maxHp, state.hp+heal);
+  log(`✚ 生命之力緩緩流動，你回復了 ${heal} 點生命。`, 'reward');
+  renderStatsOnly();
+  save();
+}
+setInterval(autoRegen, 10000);
+
+/* ============================================================
+   鍛造
+============================================================ */
+function forgeWeapon(){
+  if(state.inBattle || state.weaponForged) return;
+  if(state.materials.meteor>=WEAPON_COST.meteor && state.materials.page>=WEAPON_COST.page){
+    state.materials.meteor -= WEAPON_COST.meteor;
+    state.materials.page -= WEAPON_COST.page;
+    state.weaponForged = true;
+    state.weaponEquipped = true;
+    logDivider();
+    log(`鐵匠爐火沖天而起，你鍛造出了神級武器『${CLASSES[state.classKey].weaponName}』，並立即裝備於身！`, 'levelup');
+    save();
+    renderAll();
+  }
+}
+
+function toggleEquip(){
+  if(!state.weaponForged) return;
+  state.weaponEquipped = !state.weaponEquipped;
+  log(state.weaponEquipped ? `你裝備了『${CLASSES[state.classKey].weaponName}』。` : `你卸下了『${CLASSES[state.classKey].weaponName}』。`, 'sys');
+  save();
+  renderAll();
+}
+
+function refineWeapon(){
+  if(state.inBattle || !state.weaponForged) return;
+  if(state.weaponRefineLevel>=MAX_UPGRADE_LEVEL) return;
+  const cost = 4 + state.weaponRefineLevel*3;
+  if(state.materials.essence < cost) return;
+  state.materials.essence -= cost;
+  state.weaponRefineLevel += 1;
+  logDivider();
+  log(`鐵匠以怪物精魄淬鍊鋒芒，『${CLASSES[state.classKey].weaponName}』精煉至 Lv.${state.weaponRefineLevel}！`, 'levelup');
+  save();
+  renderAll();
+}
+
+/* ============================================================
+   裝備強化
+============================================================ */
+function upgradeEquip(key){
+  if(state.inBattle) return;
+  const def = EQUIP_DEFS[key];
+  const lvl = state.equipment[key];
+  if(lvl>=MAX_UPGRADE_LEVEL) return;
+  const cost = def.baseCost + lvl*def.costStep;
+  if(state.materials.essence < cost) return;
+  state.materials.essence -= cost;
+  state.equipment[key] += 1;
+  logDivider();
+  log(`你以怪物精魄強化了 ${def.icon}『${def.label}』，提升至 Lv.${state.equipment[key]}！`, 'reward');
+  save();
+  renderAll();
+}
+
+/* ============================================================
+   事件綁定
+============================================================ */
+document.getElementById('findMonsterBtn').addEventListener('click', findMonster);
+document.getElementById('relicBtn').addEventListener('click', doExplore);
+document.getElementById('forgeBtn').addEventListener('click', forgeWeapon);
+document.getElementById('equipToggleBtn').addEventListener('click', toggleEquip);
+document.getElementById('refineBtn').addEventListener('click', refineWeapon);
+document.getElementById('switchSlotLink').addEventListener('click', ()=>{
+  showSlotScreen();
+});
+document.getElementById('resetLink').addEventListener('click', ()=>{
+  if(currentSlot===null) return;
+  if(confirm('確定要刪除目前這位角色的存檔並重新開始嗎？此動作無法復原。')){
+    const slot = currentSlot;
+    saves[slot] = null;
+    saveSaves();
+    startNewInSlot(slot);
+  }
+});
+
+/* ============================================================
+   初始化
+============================================================ */
+(function init(){
+  loadSaves();
+  showSlotScreen();
+})();
+</script>
+</body>
+</html>
